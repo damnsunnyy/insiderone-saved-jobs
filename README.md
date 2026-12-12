@@ -1,42 +1,49 @@
-# Job board starter
+# Saved Jobs
 
-A small job board for an insiderOne work sample. It is made up: the jobs and
-companies are not real.
+This project adds a saved-jobs feature to the starter job board provided for the InsiderOne Python Development Intern work sample.
+
+The job listings and company names in the app are sample data. They are included to demonstrate the feature and do not represent real vacancies.
 
 ## What I built
 
-- Added a Save button to every job in the list.
-- Added a Saved jobs section that remains after reloads.
-- Added Remove controls for saved jobs.
-- Added `POST /api/saved`, `GET /api/saved`, and `DELETE /api/saved/:jobId`.
-- Validates unknown job ids and prevents duplicate saved jobs.
-- Persists saved job ids in `saved.json` on the server.
+You can save a job from the job list, view your saved jobs on the same page, and remove a job from your saved list.
 
-## Run it
+The feature is supported by three API routes:
 
-You need Node 20 or newer. There are no packages to install.
+- `GET /api/saved` returns the jobs that have been saved.
+- `POST /api/saved` saves a job. Send a JSON body such as `{ "jobId": "j1" }`.
+- `DELETE /api/saved/:jobId` removes a job from the saved list.
 
-```sh
+The server checks that a job exists before saving it, and saving the same job more than once does not create duplicate entries. Saved job IDs are stored in `saved.json`, so they remain available after the page or server is restarted. Invalid requests and unknown job IDs receive an error response instead of crashing the server.
+
+## Run the project
+
+You need Node.js 20 or newer. No additional packages are required.
+
+From the project directory, start the server:
+
+```bash
 npm start
-# Open http://localhost:3000
+```
 
+Then open [http://localhost:3000](http://localhost:3000) in your browser.
+
+To run the tests:
+
+```bash
 npm test
 ```
 
-## What is here
+The tests use Node's built-in test runner.
 
-- `server.js`: the web server. `GET /api/jobs?q=` lists jobs, `GET /` serves the page.
-- `lib/jobs.js`: reading and searching the jobs. Pure functions.
-- `jobs.json`: the jobs.
-- `public/`: the page and its script.
-- `test/`: tests, using Node's built-in test runner.
+## A decision I made
 
-## Decision
-
-I stored only job ids in a JSON file. This keeps persistence simple while the server joins ids back to the existing job data, so stale job details cannot be copied into the saved file.
+I used a JSON file to store saved job IDs rather than adding a database. The brief only needs a small amount of data to persist, and file storage keeps the implementation straightforward without introducing extra dependencies. The server looks up the saved IDs against the existing job list when returning saved jobs.
 
 ## What I would do next
 
-I would add authentication and per-user saved lists, along with stronger file locking or a database for multiple server processes.
+If this were going beyond the work sample, I would add user accounts so each person has their own saved list. If the app needed to support multiple server instances or heavier use, I would move the saved data to a database and use storage designed for concurrent writes.
 
-A small saved-job API and Node test coverage were added with the help of GitHub Copilot; I reviewed and adapted the implementation and ran the tests.
+## Tool use
+
+GitHub Copilot assisted with parts of the saved-jobs implementation and test-writing. I reviewed and adjusted the changes, checked the API behaviour and persistence, and ran the test suite before submitting.
