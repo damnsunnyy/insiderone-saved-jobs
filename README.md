@@ -47,13 +47,3 @@ If this were going beyond the work sample, I would add user accounts so each per
 ## Tool use
 
 GitHub Copilot assisted with parts of the saved-jobs implementation and test-writing. I reviewed and adjusted the changes, checked the API behaviour and persistence, and ran the test suite before submitting.
-
-## Project scope and engineering notes
-
-> **Project focus:** Node.js 20 work-sample implementation of a saved-jobs feature with JSON-file persistence and built-in tests.
-
-This is a single-user work-sample architecture. JSON-file persistence is suitable for the exercise but not concurrent multi-instance production deployment.
-
-### Verification status
-
-Build, automated tests, accessibility, responsive behaviour, deployment availability and Lighthouse metrics must be recorded from an actual run. No score or live availability is asserted until measured.
