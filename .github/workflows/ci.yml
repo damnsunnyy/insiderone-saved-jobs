@@ -1,0 +1,32 @@
+name: Saved Jobs CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: saved-jobs-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: Check JavaScript syntax
+        run: |
+          node --check server.js
+          node --check lib/jobs.js
+          node --check lib/saved.js
+          node --check public/app.js
+      - name: Run API and persistence tests
+        run: npm test
