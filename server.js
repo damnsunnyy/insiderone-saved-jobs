@@ -7,21 +7,32 @@ import { findJob, loadJobs, searchJobs } from "./lib/jobs.js";
 
 const PORT = Number(process.env.PORT ?? 3000);
 
+const MAX_JSON_BODY_BYTES = 100_000;
+
 function sendJson(res, status, body) {
-  res.writeHead(status, { "content-type": "application/json; charset=utf-8" });
+  res.writeHead(status, {
+    "content-type": "application/json; charset=utf-8",
+    "x-content-type-options": "nosniff",
+    "cache-control": "no-store",
+  });
   res.end(JSON.stringify(body));
 }
 
 async function readJsonBody(req) {
-  let body = "";
+  const chunks = [];
+  let size = 0;
   for await (const chunk of req) {
-    body += chunk;
-    if (body.length > 100_000) {
+    const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+    size += buffer.byteLength;
+    if (size > MAX_JSON_BODY_BYTES) {
       const error = new Error("Request body is too large");
-      error.statusCode = 400;
+      error.statusCode = 413;
       throw error;
     }
+    chunks.push(buffer);
   }
+
+  const body = Buffer.concat(chunks).toString("utf8");
   try {
     return JSON.parse(body || "{}");
   } catch {
@@ -83,7 +94,13 @@ export function createApp({ savedPath } = {}) {
         const file = url.pathname === "/" ? "index.html" : "app.js";
         const type = file.endsWith(".html") ? "text/html" : "text/javascript";
         const body = await readFile(new URL(`./public/${file}`, import.meta.url));
-        res.writeHead(200, { "content-type": `${type}; charset=utf-8` });
+        res.writeHead(200, {
+          "content-type": `${type}; charset=utf-8`,
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY",
+          "referrer-policy": "strict-origin-when-cross-origin",
+          "cache-control": file.endsWith(".html") ? "no-cache" : "public, max-age=300",
+        });
         return res.end(body);
       }
       sendJson(res, 404, { error: "Not found" });
