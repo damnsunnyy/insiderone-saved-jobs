@@ -1,5 +1,7 @@
 # Saved Jobs
 
+[![Saved Jobs CI](https://github.com/damnsunnyy/insiderone-saved-jobs/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/damnsunnyy/insiderone-saved-jobs/actions/workflows/ci.yml)
+
 This project adds a saved-jobs feature to the starter job board provided for the InsiderOne Python Development Intern work sample.
 
 The job listings and company names in the app are sample data. They are included to demonstrate the feature and do not represent real vacancies.
@@ -14,7 +16,7 @@ The feature is supported by three API routes:
 - `POST /api/saved` saves a job. Send a JSON body such as `{ "jobId": "j1" }`.
 - `DELETE /api/saved/:jobId` removes a job from the saved list.
 
-The server checks that a job exists before saving it, and saving the same job more than once does not create duplicate entries. Saved job IDs are stored in `saved.json`, so they remain available after the page or server is restarted. Invalid requests and unknown job IDs receive an error response instead of crashing the server.
+The server checks that a job exists before saving it, and saving the same job more than once does not create duplicate entries. Saved job IDs are stored in `saved.json`, so they remain available after the page or server is restarted. Invalid requests and unknown job IDs receive an error response instead of crashing the server. JSON request bodies are capped at 100,000 bytes (including multi-byte UTF-8 input), and API responses use no-store caching and content-type protection headers.
 
 ## Run the project
 
@@ -34,7 +36,9 @@ To run the tests:
 npm test
 ```
 
-The tests use Node's built-in test runner.
+The tests use Node's built-in test runner and temporary storage files. GitHub Actions runs syntax checks and the full API/persistence suite on each pull request.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) for the engineering boundaries and local-only security model.
 
 ## A decision I made
 

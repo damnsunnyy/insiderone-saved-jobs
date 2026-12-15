@@ -1,0 +1,29 @@
+name: Bug report
+description: Report a reproducible saved-jobs issue
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Observed behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Job list API
+        - Saved jobs API
+        - JSON persistence
+        - Request validation
+        - Browser UI
+    validations:
+      required: true

@@ -182,3 +182,23 @@ test("POST recovers and saves successfully after missing storage", async () => {
   const saved = await (await fetch(`${baseUrl}/api/saved`)).json();
   assert.deepEqual(saved.map((job) => job.id), ["j4"]);
 });
+
+test("POST enforces the JSON request limit in bytes, including multibyte UTF-8", async () => {
+  await resetSaved();
+  const response = await postRaw(JSON.stringify({ jobId: "é".repeat(60_000) }));
+  assert.equal(response.status, 413);
+  assert.match((await response.json()).error, /too large/i);
+});
+
+test("API responses include no-store and content-type protection headers", async () => {
+  const response = await fetch(`${baseUrl}/api/saved`);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  assert.equal(response.headers.get("x-content-type-options"), "nosniff");
+});
+
+test("static pages include framing and referrer protections", async () => {
+  const response = await fetch(baseUrl);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("x-frame-options"), "DENY");
+  assert.equal(response.headers.get("referrer-policy"), "strict-origin-when-cross-origin");
+});
